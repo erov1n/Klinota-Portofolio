@@ -1,0 +1,958 @@
+<!DOCTYPE html><html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klinota — Sistem Manajemen Laundry</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'sky-primary': '#0EA5E9',
+            'pure-white': '#FFFFFF',
+            'butter-cream': '#FEF9C3',
+            'deep-teal': '#043A5E',
+          },
+          fontFamily: {
+            'poster': ['"Anton"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'sm': '12px',
+            'md': '20px',
+            'lg': '24px',
+            'xl': '28px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 22s linear infinite;
+    }
+
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: float-slow 4s ease-in-out infinite;
+    }
+
+    @keyframes device-float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(0.6deg); }
+    }
+
+    .animate-device-float {
+      animation: device-float 5.5s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    .animate-glow-pulse {
+      animation: glow-pulse 5s ease-in-out infinite;
+    }
+
+    @keyframes hero-fade-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-hero-in {
+      animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes scroll-glide-up {
+      from { opacity: 0.85; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-scroll-in {
+      animation: scroll-glide-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    main section article,
+    main section figure > div {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    main section article:hover {
+      transform: translateY(-4px);
+    }
+
+    a {
+      transition: transform 0.2s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    a:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes creator-ring-pulse {
+      0%, 100% { transform: scale(0.98); opacity: 0.45; }
+      50% { transform: scale(1.08); opacity: 0.85; }
+    }
+
+    .animate-creator-ring {
+      animation: creator-ring-pulse 3s ease-in-out infinite;
+    }
+
+    .animate-creator-photo {
+      animation: float-slow 4.2s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .animate-creator-photo:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 18px 36px -8px rgba(14, 165, 233, 0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-marquee,
+      .animate-float,
+      .animate-device-float,
+      .animate-glow-pulse,
+      .animate-hero-in,
+      .animate-scroll-in,
+      .animate-creator-ring,
+      .animate-creator-photo {
+        animation: none !important;
+      }
+      main section article,
+      main section figure > div,
+      a {
+        transition: none !important;
+      }
+      main section article:hover,
+      a:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-pure-white text-deep-teal font-body antialiased selection:bg-butter-cream selection:text-deep-teal">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Editorial Top Navbar with Klinota Logo -->
+    <header class="sticky top-0 z-50 bg-pure-white/90 backdrop-blur-md border-b border-deep-teal/10 px-6">
+      <nav aria-label="Navigasi Utama" class="max-w-[1200px] mx-auto py-3 flex items-center justify-between gap-4">
+        <a href="#profil" class="flex items-center gap-2.5 shrink-0">
+          <img src="Logo Klinota.png" alt="Logo Klinota" class="h-10 w-auto object-contain">
+        </a>
+
+        <ul class="hidden lg:flex items-center gap-1">
+          <li><a href="#profil" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Profil</a></li>
+          <li><a href="#empathize" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Empathize</a></li>
+          <li><a href="#define" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Define</a></li>
+          <li><a href="#ideate" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Ideate</a></li>
+          <li><a href="#prototype" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Prototype</a></li>
+          <li><a href="#test" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Test</a></li>
+          <li><a href="#refleksi" class="px-3 py-1.5 rounded-full font-label text-xs font-semibold tracking-wider uppercase text-deep-teal hover:bg-butter-cream transition-colors">Refleksi</a></li>
+        </ul>
+
+        <a href="#prototype" class="inline-flex items-center gap-2 bg-butter-cream text-deep-teal font-label text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-full hover:bg-sky-primary/25 transition-colors">
+          <span>Lihat Prototype</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- 1. HERO / PROFIL PROYEK (Centered Prototype Mockup Reference) -->
+      <section id="profil" class="relative bg-pure-white text-deep-teal pt-14 pb-16 overflow-hidden">
+        <!-- Soft Sky Blue Glow Behind Centered Prototype -->
+        <div aria-hidden="true" class="animate-glow-pulse pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 w-[560px] h-[420px] rounded-full bg-sky-primary/25 blur-3xl"></div>
+
+        <div class="relative max-w-[1200px] mx-auto px-6 flex flex-col items-center text-center gap-6">
+          <!-- Top Pill Badge -->
+          <div class="animate-hero-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pure-white border border-deep-teal/15 shadow-sm">
+            <img src="Logo Klinota.png" alt="Logo Klinota" class="h-5 w-5 object-contain">
+            <span class="font-label text-xs font-bold text-deep-teal">Sistem Laundry Digital Klinota</span>
+          </div>
+
+          <!-- Centered Oversized Klinota Logo (width matched to subtitle, blank padding cropped) -->
+          <h1 class="animate-hero-in w-full max-w-[540px] mx-auto overflow-hidden flex justify-center -mb-2" style="animation-delay: 0.08s;">
+            <img src="Logo Klinota.png" alt="Klinota" class="w-full h-auto mix-blend-multiply -mt-[23%] -mb-[33%]">
+          </h1>
+
+          <!-- Subtitle & Student Metadata -->
+          <p class="animate-hero-in font-body text-base text-deep-teal/80 max-w-xl leading-relaxed" style="animation-delay: 0.16s;">
+            Klinota hadir sebagai jawaban atas pencatatan manual yang melelahkan. Menyederhanakan semuanya menjadi tiga menu dan satu tujuan.</p>
+
+          
+
+          <!-- Centered Dual CTAs -->
+          <div class="animate-hero-in flex flex-wrap items-center justify-center gap-3 pt-1" style="animation-delay: 0.24s;">
+            <a href="#prototype" class="inline-flex items-center gap-2 bg-deep-teal text-pure-white font-label text-sm font-bold px-6 py-3 rounded-full shadow-md hover:bg-sky-primary/25 hover:text-deep-teal transition-colors">
+              <span>Lihat Prototype</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="#empathize" class="inline-flex items-center gap-2 bg-pure-white text-deep-teal border border-deep-teal/20 font-label text-sm font-semibold px-6 py-3 rounded-full hover:bg-butter-cream transition-colors">
+              <span>Mulai Baca</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+
+          <!-- Centered Large Prototype Showcase + Symmetric Flanking Floating Cards -->
+          <div class="animate-hero-in relative w-full max-w-5xl pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center" style="animation-delay: 0.32s;">
+            <!-- Left Floating Cards: Mudah & Cepat -->
+            <div class="lg:col-span-3 flex flex-col gap-4 items-center lg:items-end">
+              <div class="animate-float bg-pure-white/90 backdrop-blur-md border border-deep-teal/10 rounded-lg p-4 shadow-[0_12px_32px_-8px_rgba(4,58,94,0.12)] flex items-center gap-3 w-full max-w-[260px] text-left">
+                <span class="w-10 h-10 rounded-full bg-butter-cream text-deep-teal flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">touch_app</span>
+                </span>
+                <div>
+                  <span class="font-headline font-bold text-base text-deep-teal block leading-tight">Mudah</span>
+                  <span class="font-body text-xs text-deep-teal/75">Tiga menu inti tanpa ribet</span>
+                </div>
+              </div>
+
+              <div class="animate-float bg-pure-white/90 backdrop-blur-md border border-deep-teal/10 rounded-lg p-4 shadow-[0_12px_32px_-8px_rgba(4,58,94,0.12)] flex items-center gap-3 w-full max-w-[260px] text-left" style="animation-delay: 0.4s;">
+                <span class="w-10 h-10 rounded-full bg-sky-primary/25 text-deep-teal flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+                </span>
+                <div>
+                  <span class="font-headline font-bold text-base text-deep-teal block leading-tight">Cepat</span>
+                  <span class="font-body text-xs text-deep-teal/75">Catat dalam hitungan detik</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Large Prototype Phone Mockup -->
+            <div class="lg:col-span-6 flex justify-center">
+              <div class="animate-device-float">
+                <img src="device klinota.png" alt="Prototype Aplikasi Klinota" class="w-full max-w-[290px] sm:max-w-[310px] h-auto object-contain drop-shadow-[0_24px_48px_rgba(4,58,94,0.22)] transition-transform duration-500 ease-out hover:scale-[1.03]">
+              </div>
+            </div>
+
+            <!-- Right Floating Cards: Praktis & Real-Time -->
+            <div class="lg:col-span-3 flex flex-col gap-4 items-center lg:items-start">
+              <div class="animate-float bg-pure-white/90 backdrop-blur-md border border-deep-teal/10 rounded-lg p-4 shadow-[0_12px_32px_-8px_rgba(4,58,94,0.12)] flex items-center gap-3 w-full max-w-[260px] text-left" style="animation-delay: 0.8s;">
+                <span class="w-10 h-10 rounded-full bg-deep-teal text-butter-cream flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+                </span>
+                <div>
+                  <span class="font-headline font-bold text-base text-deep-teal block leading-tight">Praktis</span>
+                  <span class="font-body text-xs text-deep-teal/75">Nota digital langsung </span>
+                </div>
+              </div>
+
+              <div class="animate-float bg-pure-white/90 backdrop-blur-md border border-deep-teal/10 rounded-lg p-4 shadow-[0_12px_32px_-8px_rgba(4,58,94,0.12)] flex items-center gap-3 w-full max-w-[260px] text-left" style="animation-delay: 1.2s;">
+                <span class="w-10 h-10 rounded-full bg-butter-cream text-deep-teal flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">autorenew</span>
+                </span>
+                <div>
+                  <span class="font-headline font-bold text-base text-deep-teal block leading-tight">Otomatis</span>
+                  <span class="font-body text-xs text-deep-teal/75">Nota terisi sendiri</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagonal Animated Marquee Ticker Tape -->
+        <div class="relative mt-10 mb-8 -rotate-1 bg-butter-cream text-deep-teal py-3 border-y-2 border-deep-teal overflow-hidden shadow-sm">
+          <div class="animate-marquee font-poster text-xl tracking-widest uppercase">
+            <span class="mx-6">• KLINOTA LAUNDRY</span>
+            <span class="mx-6">• 01 EMPATHIZE</span>
+            <span class="mx-6">• 02 DEFINE</span>
+            <span class="mx-6">• 03 IDEATE</span>
+            <span class="mx-6">• 04 PROTOTYPE</span>
+            <span class="mx-6">• 05 TEST</span>
+            <span class="mx-6">• 06 REFLEKSI</span>
+            <span class="mx-6">• KLINOTA LAUNDRY</span>
+            <span class="mx-6">• 01 EMPATHIZE</span>
+            <span class="mx-6">• 02 DEFINE</span>
+            <span class="mx-6">• 03 IDEATE</span>
+            <span class="mx-6">• 04 PROTOTYPE</span>
+            <span class="mx-6">• 05 TEST</span>
+            <span class="mx-6">• 06 REFLEKSI</span>
+          </div>
+        </div>
+
+        <!-- 4 Profile Bento Cards (Klinota) -->
+        <div class="relative max-w-[1200px] mx-auto px-6 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="bg-sky-primary/20 text-deep-teal rounded-lg p-6 hover:-translate-y-1 transition-transform">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-pure-white text-deep-teal font-label text-xs font-bold mb-2">01 • Produk</span>
+            <h2 class="font-headline font-bold text-lg mb-1">Produk yang Dirancang</h2>
+            <p class="font-body text-sm text-deep-teal/85">Aplikasi sistem manajemen laundry untuk kasir.</p>
+          </article>
+          <article class="bg-butter-cream text-deep-teal rounded-lg p-6 hover:-translate-y-1 transition-transform">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-pure-white text-deep-teal font-label text-xs font-bold mb-2">02 • Pengguna</span>
+            <h2 class="font-headline font-bold text-lg mb-1">Pengguna Sasaran</h2>
+            <p class="font-body text-sm text-deep-teal/85">Pemilik jasa laundry serta kasir gerai laundry.</p>
+          </article>
+          <article class="bg-sky-primary/20 text-deep-teal rounded-lg p-6 hover:-translate-y-1 transition-transform">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-pure-white text-deep-teal font-label text-xs font-bold mb-2">03 • Masalah</span>
+            <h2 class="font-headline font-bold text-lg mb-1">Masalah Awal</h2>
+            <p class="font-body text-sm text-deep-teal/85">Pencatatan manual rawan terlewat dan status cucian tidak jelas.</p>
+          </article>
+          <article class="bg-deep-teal text-pure-white rounded-lg p-6 hover:-translate-y-1 transition-transform">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-butter-cream text-deep-teal font-label text-xs font-bold mb-2">04 • Tujuan</span>
+            <h2 class="font-headline font-bold text-lg mb-1">Tujuan Perancangan</h2>
+            <p class="font-body text-sm text-pure-white/90">Digitalisasi catatan dan nota secara cepat, mudah dan akurat.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. EMPATHIZE (White Background) -->
+      <section id="empathize" class="py-20 px-6 bg-pure-white">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+          <div class="flex flex-col items-center text-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <span class="px-4 py-1.5 rounded-full bg-deep-teal text-pure-white font-poster tracking-wider text-base tabular-nums">01</span>
+              <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-deep-teal">Empathize</h2>
+              <span class="px-3.5 py-1 rounded-full bg-sky-primary/25 text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Memahami Pengguna</span>
+            </div>
+            <p class="font-body text-base text-deep-teal/85 max-w-3xl mx-auto leading-relaxed">
+              Untuk memahami kebutuhan dan kendala pemilik laundry, kami melakukan wawancara kualitatif dengan Bu Tini, Bu Sri Utami, Bu Pujiati, dan Bu Yani selaku pemilik usaha laundry rumahan. Kami menggali informasi mengenai cara mereka mencatat cucian dari tahap awal hingga selesai dan kemungkinan beralih ke pencatatan digital.
+            </p>
+          </div>
+
+          <figure class="flex flex-col gap-4 animate-scroll-in">
+            <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-[0_14px_36px_-10px_rgba(4,58,94,0.12)] overflow-hidden flex flex-col">
+              <div class="p-6 pb-0">
+                <iframe
+                  title="Dokumentasi Empathize Klinota di Figma"
+                  class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                  src="https://embed.figma.com/design/5beJP2odsN7zW7eqpbknKh/UI-UX-EMPATHIZE?node-id=0-1&amp;embed-host=share"
+                  width="100%"
+                  height="450"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-t border-deep-teal/10">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-sm bg-butter-cream text-deep-teal flex items-center justify-center font-poster text-lg">F</span>
+                  <div class="flex flex-col">
+                    <span class="font-headline font-bold text-base text-deep-teal">Riset_Empathize_Klinota.fig</span>
+                    <span class="font-body text-sm text-deep-teal/75">Dokumentasi wawancara dan observasi</span>
+                  </div>
+                </div>
+                <a href="https://embed.figma.com/design/5beJP2odsN7zW7eqpbknKh/UI-UX-EMPATHIZE?node-id=0-1&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-deep-teal text-pure-white font-label text-xs font-bold px-5 py-2.5 rounded-full hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                  <span>Buka di Figma</span>
+                </a>
+              </div>
+            </div>
+          </figure>
+
+          <!-- Two Cards Below Figma Embed -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="bg-sky-primary/15 rounded-lg p-7 border border-deep-teal/10 flex flex-col gap-4 animate-scroll-in">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-deep-teal text-butter-cream flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+                </span>
+                <h3 class="font-headline font-bold text-xl text-deep-teal">Metodologi Riset</h3>
+              </div>
+              <ul class="flex flex-col gap-3 font-body text-sm text-deep-teal/90 leading-relaxed">
+                <li><strong>Wawancara:</strong> dilakukan terhadap 4 pemilik laundry rumahan, berfokus pada pencatatan manual lewat nota serta masalah yang pernah dialami ketika menggunakan sistem laundry.</li>
+                <li><strong>Transkrip dan temuan SPOK:</strong> hasil wawancara dirapikan menjadi tanya-jawab, lalu diringkas menjadi kalimat observasi Subjek-Predikat-Objek-Keterangan.</li>
+                <li><strong>Affinity Diagram:</strong> temuan dikelompokkan menjadi tema-tema kebutuhan sebagai dasar tahap Define.</li>
+              </ul>
+            </article>
+
+            <article class="bg-butter-cream/70 rounded-lg p-7 border border-deep-teal/10 flex flex-col gap-4 animate-scroll-in">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-pure-white text-deep-teal flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+                </span>
+                <h3 class="font-headline font-bold text-xl text-deep-teal">Key Interview Insights</h3>
+              </div>
+              <ul class="flex flex-col gap-3 font-body text-sm text-deep-teal/90 leading-relaxed">
+                <li><strong>Pencatatan Manual:</strong> Pencatatan cucian lewat nota kertas memakan waktu dan rawan salah atau hilang.</li>
+                <li><strong>Hitungan Harga:</strong> Harga dan tanggal selesai masih dihitung dan ditulis sendiri setiap ada cucian baru.</li>
+                <li><strong>Status Cucian:</strong> Pemilik perlu tahu cucian mana yang masih dicuci, sudah selesai, atau sudah diantar.</li>
+                <li><strong>Preferensi Tampilan:</strong> Menginginkan aplikasi yang sederhana, akrab seperti kasir yang sudah dikenal, dan nyaman dibaca.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DEFINE (Butter Cream #FEF9C3 Background) -->
+      <section id="define" class="py-20 px-6 bg-butter-cream">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+          <div class="flex flex-col items-center text-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <span class="px-4 py-1.5 rounded-full bg-deep-teal text-pure-white font-poster tracking-wider text-base tabular-nums">02</span>
+              <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-deep-teal">Define</h2>
+              <span class="px-3.5 py-1 rounded-full bg-pure-white text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Sintesis Masalah</span>
+            </div>
+            <p class="font-body text-base text-deep-teal/85 max-w-2xl mx-auto leading-relaxed">
+              Berdasarkan hasil empathy, kami telah mendefinisikan masalah inti dan merumuskan peluang solusi.
+            </p>
+          </div>
+
+          
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <article class="lg:col-span-5 bg-deep-teal text-pure-white rounded-lg p-8 flex flex-col justify-center gap-3 animate-scroll-in">
+              <span class="w-fit px-3 py-1 rounded-full bg-butter-cream text-deep-teal font-label text-xs font-bold">Problem Statement</span>
+              <h3 class="font-headline font-bold text-xl">Pernyataan Masalah Inti</h3>
+              <p class="font-body text-base text-pure-white/95 leading-relaxed">
+                “Pemilik laundry rumahan yang masih mencatat cucian secara manual dan kurang akrab dengan teknologi, membutuhkan cara mencatat cucian yang sederhana, lengkap, dan konsisten sejak awal, sehingga cucian tidak tertukar atau terlewat.”
+              </p>
+            </article>
+            <article class="lg:col-span-7 bg-pure-white rounded-lg p-8 border border-deep-teal/10 flex flex-col gap-4 animate-scroll-in">
+              <h3 class="font-headline font-bold text-xl text-deep-teal">How Might We (HMW)</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <span class="px-4 py-2 rounded-full bg-sky-primary/25 text-deep-teal font-label text-sm font-semibold">Bagaimana membantu pemilik laundry mencatat cucian masuk secara lengkap dan konsisten?</span>
+                <span class="px-4 py-2 rounded-full bg-butter-cream text-deep-teal font-label text-sm font-semibold">Bagaimana memastikan cucian pelanggan tidak tertukar atau terlewat?</span>
+                <span class="px-4 py-2 rounded-full border border-deep-teal/20 text-deep-teal font-label text-sm font-semibold">Bagaimana menampilkan layanan dan harga yang beragam tanpa salah pilih?</span>
+                <span class="px-4 py-2 rounded-full bg-sky-primary/25 text-deep-teal font-label text-sm font-semibold">Bagaimana merancang sistem digital yang tidak ribet bagi pemilik yang kurang akrab teknologi?</span>
+                <span class="px-4 py-2 rounded-full bg-butter-cream text-deep-teal font-label text-sm font-semibold">Bagaimana mengelola pesanan, pembayaran, dan antar-jemput saat usaha berkembang?</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Prioritas Masalah -->
+          <article class="bg-pure-white rounded-lg p-8 border-2 border-deep-teal/15 flex flex-col gap-6 animate-scroll-in">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-headline font-bold text-xl text-deep-teal">Prioritas Masalah</h3>
+                <p class="font-body text-sm text-deep-teal/80 mt-1">Kami memprioritaskan beberapa ide dengan impact tinggi dan effort rendah:</p>
+              </div>
+              <span class="px-3.5 py-1 rounded-full bg-sky-primary/25 text-deep-teal font-label text-xs font-bold">High Impact • Low Effort</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-butter-cream/60 rounded-md p-5 border border-deep-teal/10 flex flex-col gap-1.5">
+                <span class="font-poster text-lg text-deep-teal tabular-nums">01</span>
+                <h4 class="font-headline font-bold text-base text-deep-teal">Pencatatan Satu Layar</h4>
+                <p class="font-body text-sm text-deep-teal/85">Form satu layar dengan tab Kiloan dan Satuan.</p>
+              </div>
+              <div class="bg-sky-primary/15 rounded-md p-5 border border-deep-teal/10 flex flex-col gap-1.5">
+                <span class="font-poster text-lg text-deep-teal tabular-nums">02</span>
+                <h4 class="font-headline font-bold text-base text-deep-teal">Harga dan Tanggal Otomatis</h4>
+                <p class="font-body text-sm text-deep-teal/85">Harga dan tanggal selesai terisi sendiri.</p>
+              </div>
+              <div class="bg-butter-cream/60 rounded-md p-5 border border-deep-teal/10 flex flex-col gap-1.5">
+                <span class="font-poster text-lg text-deep-teal tabular-nums">03</span>
+                <h4 class="font-headline font-bold text-base text-deep-teal">Pelacakan Cucian</h4>
+                <p class="font-body text-sm text-deep-teal/85">Status diubah dengan satu ketukan.</p>
+              </div>
+              <div class="bg-sky-primary/15 rounded-md p-5 border border-deep-teal/10 flex flex-col gap-1.5">
+                <span class="font-poster text-lg text-deep-teal tabular-nums">04</span>
+                <h4 class="font-headline font-bold text-base text-deep-teal">Tampilan Sederhana</h4>
+                <p class="font-body text-sm text-deep-teal/85">Tiga menu utama dengan teks dan tombol besar.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. IDEATE (White Background, 5 Stacked Cards) -->
+      <section id="ideate" class="py-20 px-6 bg-pure-white">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-10">
+          <div class="flex flex-col items-center text-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <span class="px-4 py-1.5 rounded-full bg-deep-teal text-pure-white font-poster tracking-wider text-base tabular-nums">03</span>
+              <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-deep-teal">Ideate</h2>
+              <span class="px-3.5 py-1 rounded-full bg-sky-primary/25 text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Eksplorasi Solusi</span>
+            </div>
+            <p class="font-body text-base text-deep-teal/85 max-w-2xl mx-auto leading-relaxed">
+              Tahap menjelajahi solusi mulai dari coretan kasar, sketsa antarmuka, alur pengguna, hingga sistem desain.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-8">
+            <!-- 01 Raw Ideas & Brainstorming -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">01</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">Raw Ideas &amp; Brainstorming</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/2IPuc1pON3xrVh8akjUYkr/UI-UX-SKETCH?node-id=0-1&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="Raw Ideas dan Brainstorming Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/2IPuc1pON3xrVh8akjUYkr/UI-UX-SKETCH?node-id=0-1&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+
+            <!-- 02 Low-Fi Sketches -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">02</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">Low-Fi Sketches</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/SDBn8CWbnNO8Lvq2HydS7r/UI-UX-Low-Fidelity-Sketches?node-id=368-1842&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="Low-Fi Sketches Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/SDBn8CWbnNO8Lvq2HydS7r/UI-UX-Low-Fidelity-Sketches?node-id=368-1842&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+
+            <!-- 03 User Flow -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">03</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">User Flow</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/3vEzDOmkMzJPUt0brtp1Ad/UI-UX-User-Flow?node-id=0-1&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="User Flow Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/3vEzDOmkMzJPUt0brtp1Ad/UI-UX-User-Flow?node-id=0-1&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+
+            <!-- 04 Information Architecture -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">04</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">Information Architecture</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/mUX9HVdGNmmzmCxIJBOcL6/UI-UX-Information-Architecture?node-id=0-1&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="Information Architecture Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/mUX9HVdGNmmzmCxIJBOcL6/UI-UX-Information-Architecture?node-id=0-1&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+
+            <!-- 05 UI Kit -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">05</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">UI Kit</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=0-1&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="UI Kit Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=0-1&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+
+            <!-- 06 High Fidelity -->
+            <figure class="flex flex-col gap-3 animate-scroll-in">
+              <div class="bg-pure-white rounded-lg border-2 border-sky-primary shadow-sm overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-deep-teal/10 flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-poster text-sm tabular-nums">06</span>
+                    <h3 class="font-headline font-bold text-xl sm:text-2xl text-deep-teal">High Fidelity</h3>
+                  </div>
+                  <a href="https://embed.figma.com/design/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=44-51&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold hover:bg-sky-primary hover:text-deep-teal transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                    <span>Buka di Figma</span>
+                  </a>
+                </div>
+                <div class="p-6">
+                  <iframe
+                    title="High Fidelity Klinota di Figma"
+                    class="w-full h-[450px] rounded-md border border-deep-teal/10"
+                    src="https://embed.figma.com/design/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=44-51&amp;embed-host=share"
+                    width="100%"
+                    height="450"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <!-- Highlight Box -->
+          
+        </div>
+      </section>
+
+      <!-- 5. PROTOTYPE (Deep Teal Background) -->
+      <section id="prototype" class="py-20 px-6 bg-deep-teal text-pure-white">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+          <div class="flex flex-col items-center text-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <span class="px-4 py-1.5 rounded-full bg-butter-cream text-deep-teal font-poster tracking-wider text-base tabular-nums">04</span>
+              <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-pure-white">Prototype</h2>
+              <span class="px-3.5 py-1 rounded-full bg-pure-white text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Simulasi Interaktif</span>
+            </div>
+            <p class="font-body text-base text-pure-white/90 max-w-3xl mx-auto leading-relaxed">
+              Dari sketsa dan sistem desain, saya mewujudkan Klinota menjadi desain high-fidelity dan prototipe interaktif, agar alur pencatatan cucian bisa dirasakan dan diuji langsung.
+            </p>
+          </div>
+
+          <figure class="flex flex-col gap-4 animate-scroll-in">
+            <div class="bg-pure-white text-deep-teal rounded-lg border-2 border-sky-primary overflow-hidden flex flex-col">
+              <div class="p-6 pb-0">
+                <iframe
+                  title="Prototype interaktif Klinota di Figma"
+                  class="w-full h-[600px] rounded-md border border-deep-teal/15"
+                  src="https://embed.figma.com/proto/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=252-161&amp;p=f&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=44%3A51&amp;starting-point-node-id=252%3A161&amp;embed-host=share"
+                  width="100%"
+                  height="600"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-t border-deep-teal/10">
+                <span class="font-headline font-bold text-base text-deep-teal">Prototype Interaktif Klinota</span>
+                <div class="flex flex-wrap items-center gap-3">
+                  <a href="https://embed.figma.com/proto/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=252-161&amp;p=f&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=44%3A51&amp;starting-point-node-id=252%3A161&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-deep-teal text-pure-white font-label text-xs font-bold px-5 py-2.5 rounded-full hover:bg-sky-primary hover:text-deep-teal transition-colors">Buka Prototype</a>
+                  <a href="https://embed.figma.com/proto/dlpujhYbBixIvGwBBwTpEg/Klinota?node-id=252-161&amp;p=f&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=44%3A51&amp;starting-point-node-id=252%3A161&amp;embed-host=share" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 border border-deep-teal/30 text-deep-teal font-label text-xs font-bold px-5 py-2.5 rounded-full hover:bg-butter-cream transition-colors">Lihat di Figma</a>
+                </div>
+              </div>
+            </div>
+            
+          </figure>
+        </div>
+      </section>
+
+      <!-- TEST: mulai -->
+      <!-- 6. TEST (Sky Blue #0EA5E9/25 Background) -->
+      <section id="test" class="py-20 px-6 bg-sky-primary/25 text-deep-teal">
+        <style>
+          .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+          }
+          .badge-belum-diuji {
+            background-color: #E2E8F0;
+            color: #334155;
+          }
+          .badge-berhasil {
+            background-color: #DCFCE7;
+            color: #166534;
+          }
+          .badge-berhasil::before {
+            content: "✓";
+            font-weight: 800;
+          }
+          .badge-gagal {
+            background-color: #FEE2E2;
+            color: #991B1B;
+          }
+        </style>
+
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+          <!-- Judul Tengah & Pengantar -->
+          <div class="flex flex-col items-center text-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <span class="px-4 py-1.5 rounded-full bg-deep-teal text-pure-white font-poster tracking-wider text-base tabular-nums">05</span>
+              <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-deep-teal">5. Test</h2>
+              <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Evaluasi Usability</span>
+            </div>
+            <p class="font-body text-base text-deep-teal/90 max-w-2xl mx-auto leading-relaxed">
+              Saya berfokus pada masalah inti: memastikan pencatatan cucian bisa dilakukan dengan cepat, jelas, dan tanpa salah ketuk.
+            </p>
+          </div>
+
+          <!-- Baris Pertama: Kiri (Foto 1:1 + Identitas) | Kanan (Metode Testing + Hasil Pengujian Task) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Kolom Kiri -->
+            <div class="lg:col-span-4 flex flex-col gap-4 lg:justify-center">
+              <!-- Kartu Foto Penguji 1:1 -->
+              <div class="bg-pure-white rounded-lg p-4 border border-deep-teal/10 shadow-sm">
+                <div class="aspect-square w-full rounded-md bg-sky-primary/10 border border-dashed border-sky-primary/40 overflow-hidden flex flex-col items-center justify-center gap-2 text-deep-teal">
+                  <!-- GANTI FOTO DI SINI: isi src dengan path foto dan hapus class "hidden", lalu hapus div placeholder di bawahnya -->
+                  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjgiIGZpbGw9IiNlOGVhZWQiLz48cGF0aCBkPSJNMTcwIDEzMCBsMzAgNDAgbDIwLTE1IGw0MCA1NSBIMTQweiIgZmlsbD0iI2JkYzFjNiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjEyMCIgcj0iMTgiIGZpbGw9IiNiZGMxYzYiLz48L3N2Zz4=" alt="Foto penguji (1:1)" class="hidden w-full h-full object-cover">
+                  <span class="material-symbols-outlined text-[36px] text-sky-primary" aria-hidden="true">photo_camera</span>
+                  <span class="font-label text-xs font-semibold text-deep-teal">Foto penguji (1:1)</span>
+                </div>
+              </div>
+
+              <!-- Kartu Identitas Penguji -->
+              <article class="bg-pure-white rounded-lg p-6 border border-deep-teal/10 shadow-sm flex flex-col gap-2 animate-scroll-in">
+                <!-- GANTI IDENTITAS PENGUJI DI SINI -->
+                <h3 class="font-headline font-bold text-lg text-deep-teal">[Nama Penguji]</h3>
+                <p class="font-body text-sm text-deep-teal/75">Mahasiswa, 20 Tahun</p>
+                <blockquote class="mt-2 pl-3 border-l-2 border-sky-primary font-body text-sm italic text-deep-teal/85">
+                  “Saya merasa bahwa aplikasi ini memberikan pengalaman yang baik kepada pengguna.”
+                </blockquote>
+              </article>
+            </div>
+
+            <!-- Kolom Kanan -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+              <!-- Kartu Metode Testing -->
+              <article class="bg-pure-white rounded-lg p-6 border border-deep-teal/10 shadow-sm flex flex-col gap-4 animate-scroll-in">
+                <h3 class="font-headline font-bold text-xl text-deep-teal">Metode Testing</h3>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-body text-sm text-deep-teal/90">
+                  <li><strong>Metode:</strong> Qualitative Usability Testing</li>
+                  <li><strong>Teknik:</strong> Task-based testing + wawancara singkat</li>
+                  <li><strong>Jumlah Responden:</strong> 1 orang </li>
+                  <li><strong>Status:</strong> Sudah dilaksanakan</li>
+                </ul>
+                <div class="bg-butter-cream/60 rounded-md p-4 border border-deep-teal/10">
+                  <span class="font-label text-xs font-bold uppercase tracking-wider text-deep-teal block mb-1">Contoh Task</span>
+                  <p class="font-body text-sm text-deep-teal leading-relaxed">
+                    “Anda menerima cucian milik Bu Ani: 1 kg cucian kiloan (cuci setrika), ditambah 1 sprei dan 1 selimut. Bu Ani meminta cucian diantar ke Jl Melati No 12 pada 12 Oktober 2026. Catat semuanya dalam satu nota beserta permintaan antar jemput, pastikan berat, jumlah barang, dan total benar, lalu simpan dan buat notanya.”
+                  </p>
+                </div>
+              </article>
+
+              <!-- Kartu Hasil Pengujian Task (Tabel) -->
+              <article class="bg-pure-white rounded-lg p-6 border border-deep-teal/10 shadow-sm flex flex-col gap-4 animate-scroll-in">
+                <h3 class="font-headline font-bold text-xl text-deep-teal">Hasil Pengujian Task</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-deep-teal/15 font-label text-xs font-bold uppercase tracking-wider text-deep-teal">
+                        <th class="py-3 pr-4">Task</th>
+                        <th class="py-3 pr-4">Indikator Keberhasilan</th>
+                        <th class="py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-deep-teal/10 font-body text-sm text-deep-teal/90">
+                      <tr>
+                        <td class="py-3.5 pr-4 align-top">1. Mengisi nama pelanggan, memilih jenis layanan, dan mengisi berat 1 kg di tab Kiloan</td>
+                        <td class="py-3.5 pr-4 align-top">Terisi tanpa bantuan, harga dan tanggal selesai terisi otomatis</td>
+                        <td class="py-3.5 align-top"><span class="badge-status badge-sudah-diuji">Berhasil</span></td>
+                      </tr>
+                      <tr>
+                        <td class="py-3.5 pr-4 align-top">2. Menambahkan barang satuan (1 sprei, 1 selimut) lewat “Ada barang satuan?”</td>
+                        <td class="py-3.5 pr-4 align-top">Fitur ditemukan tanpa bantuan, jumlah benar</td>
+                        <td class="py-3.5 align-top"><span class="badge-status badge-sudah-diuji">Berhasil</span></td>
+                      </tr>
+                      <tr>
+                        <td class="py-3.5 pr-4 align-top">3. Memilih opsi Antar Jemput, mengisi alamat dan jadwal</td>
+                        <td class="py-3.5 pr-4 align-top">Opsi ditemukan tanpa bantuan, data terisi benar</td>
+                        <td class="py-3.5 align-top"><span class="badge-status badge-sudah-diuji">Berhasil</span></td>
+                      </tr>
+                      <tr>
+                        <td class="py-3.5 pr-4 align-top">4. Menyimpan dan membuat nota</td>
+                        <td class="py-3.5 pr-4 align-top">Selesai dalam &lt; 2 menit, berat, jumlah barang, dan total terbaca benar</td>
+                        <td class="py-3.5 align-top"><span class="badge-status badge-sudah-diuji">Berhasil</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Baris Kedua: Feedback Pengguna -->
+          <article class="bg-pure-white rounded-lg p-6 border border-deep-teal/10 shadow-sm flex flex-col gap-4 animate-scroll-in">
+            <h3 class="font-headline font-bold text-xl text-deep-teal">Feedback Pengguna</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p class="font-label text-sm font-bold text-deep-teal">Q1 (Skala 1-5) Apakah mudah menemukan opsi antar jemput?</p>
+                <blockquote class="mt-1.5 pl-3 border-l-2 border-sky-primary font-body text-sm italic text-deep-teal/80">
+                  “5, mudah ditemukan pada form tambah cucian baru kiloan”
+                </blockquote>
+              </div>
+              <div>
+                <p class="font-label text-sm font-bold text-deep-teal">Q2 Bagian mana yang paling membingungkan?</p>
+                <blockquote class="mt-1.5 pl-3 border-l-2 border-sky-primary font-body text-sm italic text-deep-teal/80">
+                  “Opsi antar jemput belum tersedia pada form tambah cucian baru satuan”
+                </blockquote>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <!-- TEST: selesai -->
+
+      <!-- 7. REFLEKSI DAN HASIL AKHIR (Butter Cream Background) -->
+      <section id="refleksi" class="py-20 px-6 bg-butter-cream text-deep-teal">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="px-4 py-1.5 rounded-full bg-deep-teal text-pure-white font-poster tracking-wider text-base tabular-nums">06</span>
+            <h2 class="font-poster uppercase tracking-tight text-4xl sm:text-5xl text-deep-teal">Refleksi &amp; Hasil Akhir</h2>
+          </div>
+
+          
+
+          <!-- Hasil & Perbaikan (Improvement) -->
+          <article class="bg-pure-white rounded-lg p-6 border border-deep-teal/10 shadow-sm flex flex-col gap-4 animate-scroll-in">
+            <h3 class="font-headline font-bold text-xl text-deep-teal">Hasil &amp; Perbaikan (Improvement)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-body text-sm text-deep-teal/90 leading-relaxed">
+              <div class="bg-butter-cream/40 rounded-md p-4 border border-deep-teal/10">
+                <span class="px-2.5 py-0.5 rounded-full bg-butter-cream text-deep-teal font-label text-xs font-bold inline-block mb-1.5">Before</span>
+                <p>Opsi antar jemput belum tersedia pada layar Cucian Baru Satuan, padahal sudah ada di wireflow, sehingga pengguna tidak punya tempat untuk mencatat cucian yang harus diantar atau dijemput.</p>
+              </div>
+              <div class="bg-sky-primary/10 rounded-md p-4 border border-sky-primary/30">
+                <span class="px-2.5 py-0.5 rounded-full bg-deep-teal text-pure-white font-label text-xs font-bold inline-block mb-1.5">After </span>
+                <p>Menambahkan pilihan “Antar Jemput? (IYA/TIDAK)” di atas tombol “Simpan dan buat nota” memakai segmented control dari UI kit. Jika memilih IYA, pengguna langsung diarahkan ke Form Antar Jemput untuk mengisi alamat dan jadwal.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kesimpulan -->
+          <article class="bg-pure-white rounded-lg p-7 border-2 border-sky-primary/40 shadow-sm flex flex-col gap-2 animate-scroll-in">
+            <h3 class="font-headline font-bold text-xl text-deep-teal">Kesimpulan</h3>
+            <p class="font-body text-base text-deep-teal leading-relaxed">
+              Prototipe Klinota sudah memuat alur inti pencatatan cucian dan siap diuji. Pengujian berikutnya akan memastikan tiap langkah mudah dipahami, dan hasilnya menjadi dasar perbaikan, dimulai dari penambahan opsi antar jemput.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Creator Profile -->
+    <footer id="creator-profile" class="bg-deep-teal text-pure-white py-16 px-6">
+      <div class="max-w-[1200px] mx-auto flex flex-col items-center text-center gap-5 animate-scroll-in">
+        <span class="px-3.5 py-1 rounded-full bg-butter-cream text-deep-teal font-label text-xs font-bold uppercase tracking-wider">Creator Profile</span>
+
+        <!-- Foto Creator -->
+        <div class="relative flex items-center justify-center">
+          <div aria-hidden="true" class="animate-creator-ring pointer-events-none absolute -inset-2 rounded-xl bg-gradient-to-tr from-sky-primary/50 via-butter-cream/30 to-sky-primary/50 blur-md"></div>
+          <div class="animate-creator-photo relative w-36 h-36 aspect-square rounded-lg border-2 border-sky-primary/80 overflow-hidden shadow-lg">
+            <img src="./WhatsApp%20Image%202026-12-11%20at%2000.42.29.jpeg" alt="Foto creator Ervindy Anjuni Nurmasari" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Identitas Nama & NIM -->
+        <!-- GANTI NAMA & NIM DI SINI -->
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline font-bold text-2xl text-pure-white">ERVINDY ANJUNI NURMASARI</h2>
+          <p class="font-label text-sm font-semibold text-butter-cream tracking-wide">254311032</p>
+        </div>
+
+        <!-- Ikon Sosial Media: Instagram, LinkedIn, GitHub -->
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <!-- GANTI LINK INSTAGRAM DI SINI -->
+          <a href="https://www.instagram.com/ervindy.ajn?fqnt=Y3Z6amJvbDAzMmNt" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="w-11 h-11 rounded-full bg-pure-white/15 text-pure-white flex items-center justify-center hover:bg-sky-primary hover:text-deep-teal transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+
+          <!-- GANTI LINK LINKEDIN DI SINI -->
+          <a href="https://www.linkedin.com/in/ervindy-anjuni-nurmasari-7a8572383?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" class="w-11 h-11 rounded-full bg-pure-white/15 text-pure-white flex items-center justify-center hover:bg-sky-primary hover:text-deep-teal transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
+
+          <!-- GANTI LINK GITHUB DI SINI -->
+          <a href="https://github.com/erov1n" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" class="w-11 h-11 rounded-full bg-pure-white/15 text-pure-white flex items-center justify-center hover:bg-sky-primary hover:text-deep-teal transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+  <script>
+    (function () {
+      if (typeof IntersectionObserver === 'undefined') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var targets = document.querySelectorAll('main section:not(#profil) article, main section:not(#profil) figure, #creator-profile > div');
+      if (!targets.length) return;
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-scroll-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      targets.forEach(function (el) {
+        observer.observe(el);
+      });
+    })();
+  </script>
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span></body></html>
